@@ -112,7 +112,7 @@
         focusMarkerId:"",
         bounceMarkerId:"",
         baseLayer: {
-          url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+          url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png?key=cb1_29ma_1_af3e4a4bb08a7446b3987000",
           name:"Carto Voyager"
         },
         bounds:null,
