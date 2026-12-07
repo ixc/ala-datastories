@@ -216,6 +216,8 @@
 
 
 <script>
+  import { startLocation } from './apiConfig.js'
+
   export default {
     data() {
       return {  queryParams:{ q:"*",
@@ -239,10 +241,11 @@
                 geoLocationError:null,
                 //defaultGeoQuery: {lat:-35.704, lon:150.043,radius:50},
                 startLocs:[
-                  {label: "Grampians", lat:-37.168114938627575, lon:142.4169731140137, radius:11.466733163674808, zoom:11},
-                  {label: "Woomera", lat:-30.482116463854545, lon:136.91265106201175, radius:24.814581476607216, zoom:10},
-                  {label: "Augusta - SW corner", lat:-34.21148883258428, lon:115.08281707763673, radius:23.81526309920529,zoom:10},
-                  {label: "Daintree", lat:-16.09484060306643, lon:145.3829383850098, radius:13.820092175436397, zoom:11}
+                  {key: "grampians", label: "Grampians", lat:-37.168114938627575, lon:142.4169731140137, radius:11.466733163674808, zoom:11},
+                  {key: "woomera", label: "Woomera", lat:-30.482116463854545, lon:136.91265106201175, radius:24.814581476607216, zoom:10},
+                  {key: "augusta", label: "Augusta - SW corner", lat:-34.21148883258428, lon:115.08281707763673, radius:23.81526309920529,zoom:10},
+                  {key: "daintree", label: "Daintree", lat:-16.09484060306643, lon:145.3829383850098, radius:13.820092175436397, zoom:11},
+                  {key: "sydney", label: "Sydney", lat:-33.8688, lon:151.2093, radius:12, zoom:11}
                   ]
                   ,
                 mapZoom: 9,
@@ -254,7 +257,7 @@
                 modalObs:null,
                 mapBins:null,
                 showRecenterButton:false,
-                siteRoot: import.meta.env.BASE_URL,
+                siteRoot: import.meta.env.BASE_URL.replace(/\/$/, ''), // no trailing slash; templates add '/'
 
               }
 
@@ -403,8 +406,10 @@
      },
 
     mounted(){
+      // use ?start_location=<key> if given, otherwise pick a random start
+      const namedLoc = this.startLocs.find(loc => loc.key === startLocation);
       let randomIdx = Math.floor(Math.random()*this.startLocs.length);
-      this.initLoc = this.startLocs[randomIdx]
+      this.initLoc = namedLoc || this.startLocs[randomIdx]
       this.setGeoFilter(this.initLoc); // load with default geo query
     },
 

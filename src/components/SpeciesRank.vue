@@ -111,7 +111,7 @@
 				apiState,
 				useStateConservationStatus:false,
 				useNationalConservationStatus:true,
-				siteRoot: import.meta.env.BASE_URL
+				siteRoot: import.meta.env.BASE_URL.replace(/\/$/, ''), // no trailing slash; templates add '/'
 			}
 		},
 

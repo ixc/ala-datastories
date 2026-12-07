@@ -5,7 +5,9 @@
 
     <l-map ref="map" :zoom="zoom" :center="mapCenter" :useGlobalLeaflet="false" @ready="mapReady" @update:bounds="boundsUpdated" @update:center="centerUpdated" :options="mapOptions" @zoomstart="mapZoomStart" @zoomend="mapZoomEnd" :detectRetina="true">
       <l-control-zoom position="topright"  ></l-control-zoom>
-      <l-tile-layer :url="baseLayer.url"
+      <!-- raster fallback, used only when no PMTiles URL is configured -->
+      <l-tile-layer v-if="!pmtilesUrl"
+                    :url="baseLayer.url"
                     layer-type="base"
                     :name="baseLayer.name"></l-tile-layer>
       <l-wms-tile-layer v-if="queryLoaded"
@@ -63,7 +65,19 @@
   import { LMap, LTileLayer, LWmsTileLayer, LCircleMarker, LCircle, LPopup, LControlZoom, LMarker, LIcon } from "@vue-leaflet/vue-leaflet";
   import ObsTile from '../components/ObsTile.vue';
   import {throttle} from '../throttle.js';
-  import { extraFq } from '../apiConfig.js';
+  import { extraFq, pmtilesUrl } from '../apiConfig.js';
+  import * as LeafletESM from 'leaflet/dist/leaflet-src.esm';
+  import * as protomapsL from 'protomaps-leaflet';
+  import { namedFlavor } from '@protomaps/basemaps';
+
+  // protomaps-leaflet references a global `L`; vue-leaflet (useGlobalLeaflet=false)
+  // uses this ESM build, so expose the same instance to keep a single Leaflet.
+  if (!window.L) window.L = LeafletESM;
+
+  // Match the AM site maps: light flavour with a softened `zoo` colour, which
+  // otherwise renders the Woomera Prohibited Area ('military') too strongly.
+  const amLight = { ...namedFlavor('light'), zoo: 'rgba(210, 239, 207, 0.4)' };
+  const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
   export default {
     components: {
@@ -126,7 +140,8 @@
         },
         localCenter:this.filterCenter,
         localRadius: this.filterRadius,
-        siteRoot: import.meta.env.BASE_URL,
+        siteRoot: import.meta.env.BASE_URL.replace(/\/$/, ''), // no trailing slash; templates add '/'
+        pmtilesUrl,
         mapIsReady:false,
         mapIsZooming:false,
         dragHandlePos: {},
@@ -165,7 +180,20 @@
 
 
     methods: {
+          addProtomapsBaseLayer(){
+            if (!this.pmtilesUrl) return;
+            protomapsL.leafletLayer({
+              url: this.pmtilesUrl,
+              paintRules: protomapsL.paintRules(amLight),
+              labelRules: protomapsL.labelRules(amLight, 'en'),
+              backgroundColor: amLight.background,
+              attribution: OSM_ATTRIBUTION,
+              zIndex: 0, // keep below the hexbin WMS layer
+            }).addTo(this.$refs.map.leafletObject);
+          },
+
           mapReady (){
+            this.addProtomapsBaseLayer();
             this.$emit('mapready')
             this.bounds = this.$refs.map.leafletObject.getBounds();
             this.$refs.map.leafletObject.on("zoom", this.updateHandlePos);

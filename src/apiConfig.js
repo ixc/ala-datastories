@@ -21,6 +21,19 @@ const urlParams = new URLSearchParams(window.location.search)
 export const extraFq = urlParams.get('fq') || import.meta.env.VITE_EXTRA_FQ || ''
 
 /**
+ * pmtilesUrl – build-time setting (VITE_PMTILES_URL) for a Protomaps vector
+ * basemap, e.g. the Australian Museum tileset. When unset, the map falls back
+ * to Carto Voyager raster tiles.
+ */
+export const pmtilesUrl = import.meta.env.VITE_PMTILES_URL || ''
+
+/**
+ * startLocation – key of the initial map location (see startLocs in App.vue),
+ * e.g. ?start_location=sydney. Unknown or missing values pick one at random.
+ */
+export const startLocation = (urlParams.get('start_location') || import.meta.env.VITE_START_LOCATION || '').toLowerCase()
+
+/**
  * Lifeform display mode derived from extraFq:
  *   'all'    – no collection filter or institution filter → show all lifeforms
  *   'subset' – specific collection_uid with known lifeform mapping → show subset
