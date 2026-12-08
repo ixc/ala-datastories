@@ -591,7 +591,10 @@
 
   .mapWrapper{
     position:relative;
-    height:65vh;
+    /* Cap the height so that, when embedded in a tall iframe (where vh is
+       the iframe height), extra space reveals the content below the map
+       rather than just stretching the map. */
+    height:clamp(400px, 65vh, 700px);
   }
 
   .dsLink{
